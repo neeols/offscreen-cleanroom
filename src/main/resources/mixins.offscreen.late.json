@@ -1,0 +1,25 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.sbancuz.offscreen.mixins.late",
+  "compatibilityLevel": "JAVA_21",
+  "refmap": "mixins.offscreen.refmap.json",
+  "plugin": "com.sbancuz.offscreen.mixins.OffscreenMixinPlugin",
+  "client": [
+    "ClientScreenHandlerAccessor",
+    "GuiManagerOffscreenMixin",
+    "ModularNetworkOffscreenMixin",
+    "GuiContextAccessor",
+    "PanelManagerAccessor",
+    "HeiInternalAccessor",
+    "HeiGuiHandlerAccessor",
+    "HeiGuiScreenHelperAccessor",
+    "HeiFilterAccessor",
+    "HeiBookmarksAccessor",
+    "HeiInputAccessor",
+    "HeiMouseHelperMixin",
+    "HeiEventHandlerMixin",
+    "HeiOverlayAccessor",
+    "ModularNetworkAccessor"
+  ]
+}

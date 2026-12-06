@@ -1,0 +1,40 @@
+// Keep generated HTML anchors unique and normalize copied Windows source newlines.
+tasks.named('javadoc') {
+    inputs.file('gradle/documentation-html.gradle')
+    inputs.files('src/main/javadoc/wiki-syntax.js', 'src/main/javadoc/wiki-syntax.css')
+    inputs.dir('src/main/javadoc/vendor')
+    doLast {
+        copy {
+            from 'src/main/javadoc/wiki-syntax.js', 'src/main/javadoc/vendor/prism-1.30.0.js'
+            into new File(destinationDir, 'script-files')
+        }
+        copy {
+            from 'src/main/javadoc/wiki-syntax.css'
+            into new File(destinationDir, 'resource-files')
+        }
+        copy {
+            from 'src/main/javadoc/vendor/PRISM-LICENSE.txt'
+            into new File(destinationDir, 'legal/prism')
+        }
+        fileTree(destinationDir).matching { include '**/*.html' }.each { page ->
+            def html = page.getText('UTF-8').replace('\r\r\n', '\r\n')
+            def relative = destinationDir.toPath().relativize(page.toPath())
+            // Dokka and Scaladoc retain their own native highlighting engines.
+            if (!(relative.getName(0).toString() in ['kotlin', 'scala']) && html.contains('</head>')) {
+                def prefix = '../' * (relative.nameCount - 1)
+                def syntaxAssets = '<link rel="stylesheet" href="' + prefix + 'resource-files/wiki-syntax.css">\n' +
+                    '<script defer src="' + prefix + 'script-files/prism-1.30.0.js"></script>\n' +
+                    '<script defer src="' + prefix + 'script-files/wiki-syntax.js"></script>\n'
+                html = html.replace('</head>', syntaxAssets + '</head>')
+            }
+            def seen = new HashSet<String>()
+            html = html.replaceAll(/(?<=\s)id="([^"]+)"/) { attribute, id ->
+                def unique = id
+                int suffix = 2
+                while (!seen.add(unique)) unique = id + '-' + suffix++
+                'id="' + unique + '"'
+            }
+            page.setText(html, 'UTF-8')
+        }
+    }
+}

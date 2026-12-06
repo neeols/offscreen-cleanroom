@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.sbancuz.offscreen.mixins.early",
+  "compatibilityLevel": "JAVA_21",
+  "refmap": "mixins.offscreen.refmap.json",
+  "plugin": "com.sbancuz.offscreen.mixins.OffscreenMixinPlugin",
+  "client": [
+    "DemonicaContextMixin",
+    "GuiContainerAccessor",
+    "GuiScreenAccessor",
+    "GuiScreenBackground",
+    "MinecraftAccessor",
+    "EntityRendererFocus",
+    "MinecraftHostedScreenLifecycle"
+  ]
+}

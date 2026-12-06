@@ -1,0 +1,134 @@
+name: Build and attest release JARs
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing signed release tag
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    outputs:
+      revision: ${{ steps.tag.outputs.revision }}
+      release_ref: ${{ steps.tag.outputs.release_ref }}
+      tag_object: ${{ steps.tag.outputs.tag_object }}
+      version: ${{ steps.tag.outputs.version }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify the signed release tag
+        id: tag
+        shell: bash
+        env:
+          ALLOWED_SIGNERS: ${{ vars.RELEASE_ALLOWED_SIGNERS }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -eu
+          tag="${RELEASE_TAG:-$GITHUB_REF_NAME}"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test -n "$ALLOWED_SIGNERS"
+          release_ref="refs/tags/$tag"
+          git fetch --no-tags origin "+$release_ref:$release_ref"
+          test "$(git cat-file -t "$release_ref")" = tag
+          printf '%s\n' "$ALLOWED_SIGNERS" > .git/release-allowed-signers
+          git -c gpg.format=ssh -c gpg.ssh.allowedSignersFile=.git/release-allowed-signers tag -v "$tag"
+          revision=$(git rev-parse "$release_ref^{commit}")
+          tag_object=$(git rev-parse "$release_ref")
+          git checkout --detach "$revision"
+          test "$(git rev-parse HEAD)" = "$revision"
+          version=$(python -c 'import json; print(json.load(open("src/main/resources/mcmod.info", encoding="utf-8"))[0]["version"])')
+          test "$version" = "${tag#v}"
+          printf 'revision=%s\nrelease_ref=%s\ntag_object=%s\n' "$revision" "$release_ref" "$tag_object" >> "$GITHUB_OUTPUT"
+          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '8'
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Build and validate
+        shell: pwsh
+        run: .\gradlew.bat --console=plain build validateJavadoc reobfJar
+      - name: Collect versioned artifacts
+        shell: bash
+        env:
+          VERSION: ${{ steps.tag.outputs.version }}
+        run: |
+          set -eu
+          stem="OffscreenCleanroom-1.12.2-$VERSION"
+          mkdir -p release-jars
+          for suffix in .jar -sources.jar -javadoc.jar -mcp.jar; do
+            cp "build/libs/$stem$suffix" release-jars/
+          done
+          (cd release-jars && sha256sum -- *.jar > SHA256SUMS)
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: release-jars
+          path: release-jars/
+          if-no-files-found: error
+
+  attest:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: release-jars
+          path: release-jars/
+      - name: Check the collected artifacts
+        working-directory: release-jars
+        run: sha256sum --check SHA256SUMS
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        with:
+          subject-path: release-jars/*.jar
+      - name: Record the verified source tag
+        shell: bash
+        env:
+          RELEASE_REF: ${{ needs.build.outputs.release_ref }}
+          RELEASE_COMMIT: ${{ needs.build.outputs.revision }}
+          TAG_OBJECT: ${{ needs.build.outputs.tag_object }}
+        run: |
+          jq -n --arg repository "$GITHUB_REPOSITORY" --arg ref "$RELEASE_REF" \
+            --arg commit "$RELEASE_COMMIT" --arg tagObject "$TAG_OBJECT" \
+            '{repository: $repository, ref: $ref, commit: $commit, tagObject: $tagObject}' > signed-source.json
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        with:
+          subject-path: release-jars/*.jar
+          predicate-type: https://neeols.github.io/release-provenance/signed-tag/v1
+          predicate-path: signed-source.json
+      - name: Verify provenance
+        working-directory: release-jars
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          for file in *.jar; do
+            gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" \
+              --source-ref "$GITHUB_REF" --source-digest "$GITHUB_SHA" --deny-self-hosted-runners
+            gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" \
+              --source-ref "$GITHUB_REF" --source-digest "$GITHUB_SHA" --deny-self-hosted-runners \
+              --predicate-type https://neeols.github.io/release-provenance/signed-tag/v1 --format json | \
+              jq -e --slurpfile expected ../signed-source.json \
+                'any(.[]; .verificationResult.statement.predicate == $expected[0])' >/dev/null
+          done

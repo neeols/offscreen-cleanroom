@@ -1,0 +1,139 @@
+// Build the browsing tree from the same source files consumed by the native doclet.
+// No hand-maintained class index or second documentation renderer is involved.
+tasks.named('javadoc') {
+    inputs.file('src/main/resources/assets/offscreencleanroom/logo.png')
+    inputs.file('gradle/documentation-navigation.gradle')
+    inputs.files('src/main/javadoc/wiki-navigation.css', 'src/main/javadoc/wiki-native.css', 'gradle/documentation-navigation.gradle')
+    doLast {
+        copy {
+            from 'src/main/resources/assets/offscreencleanroom/logo.png'
+            into new File(destinationDir, 'resource-files')
+            rename { 'wiki-logo.png' }
+        }
+        copy {
+            from 'src/main/javadoc/wiki-navigation.css', 'src/main/javadoc/wiki-native.css'
+            into new File(destinationDir, 'resource-files')
+        }
+        def basePackage = 'com/sbancuz/offscreen/'
+        def api = [label: 'Java API', children: []]
+        def directory = { parent, label ->
+            def child = parent.children.find { it.label == label && it.containsKey('children') }
+            if (!child) { child = [label: label, children: []]; parent.children.add(child) }
+            child
+        }
+        fileTree('src/main/java/com/sbancuz/offscreen').matching { include '**/*.java'; exclude '**/doc-files/**', '**/package-info.java' }.files.sort().each { source ->
+            def relative = file('src/main/java/com/sbancuz/offscreen').toPath().relativize(source.toPath()).toString().replace('\\', '/')
+            def pieces = relative.split('/')
+            def parent = api
+            pieces.dropRight(1).each { parent = directory(parent, it) }
+            def name = source.name - '.java'
+            def href = basePackage + relative.replace('.java', '.html')
+            if (new File(destinationDir, href).isFile()) parent.children.add([label: name, href: href])
+        }
+        def sortTree
+        sortTree = { node ->
+            if (node.children) {
+                node.children.sort { a, b -> (a.containsKey('children') ? 0 : 1) <=> (b.containsKey('children') ? 0 : 1) ?: a.label.compareToIgnoreCase(b.label) }
+                node.children.each(sortTree)
+            }
+        }
+        sortTree(api)
+        def guideOrder = ['start', 'integrations', 'lifecycle', 'animations', 'media', 'troubleshooting', 'languages']
+        def guides = fileTree('src/main/java/com/sbancuz/offscreen/api/doc-files').matching { include '*.html' }.files.collect { source ->
+            def title = (source.getText('UTF-8') =~ /(?is)<title>(.*?)<\/title>/)
+            [label: title.find() ? title.group(1).replace('&amp;', '&') : source.name,
+             href: basePackage + 'api/doc-files/' + source.name,
+             rank: source.name == 'languages.html' ? 10000 : source.name == 'troubleshooting.html' ? 9999 : guideOrder.indexOf(source.name - '.html')]
+        }.sort { a, b -> (a.rank < 0 ? 999 : a.rank) <=> (b.rank < 0 ? 999 : b.rank) ?: a.label.compareToIgnoreCase(b.label) }
+        guides.each { it.remove('rank') }
+        def tree = [[label: 'Overview', href: 'index.html'], [label: 'Browse', href: 'browse.html'],
+                    [label: 'Docs', children: guides], api, [label: 'Help', href: 'help-doc.html']]
+        new File(destinationDir, 'docs-navigation.json').setText(groovy.json.JsonOutput.toJson(tree), 'UTF-8')
+
+        // Compose the native doclet output rather than maintaining a second hierarchy, index or search engine.
+        def pages = ['tree': 'overview-tree.html', 'index': 'index-all.html', 'search': 'search.html']
+        def searchPage = new File(destinationDir, 'search.html').getText('UTF-8')
+        def tabs = '<h1 class="title">Browse</h1><div class="av-browse-tabs" role="tablist" aria-label="Browse documentation">'
+        pages.each { view, filename ->
+            tabs += '<button type="button" role="tab" id="av-browse-tab-' + view + '" data-av-browse="' + view +
+                '" aria-controls="av-browse-' + view + '">' + view.capitalize() + '</button>'
+        }
+        tabs += '</div>'
+        def panels = pages.collect { view, filename ->
+            def generated = new File(destinationDir, filename).getText('UTF-8')
+            def main = generated =~ /(?s)<main\b[^>]*>(.*?)<\/main>/
+            if (!main.find()) throw new GradleException("Missing native documentation content: $filename")
+            def content = main.group(1).replaceAll(/<h1\b/, '<h2').replaceAll(/<\/h1>/, '</h2>')
+            '<section role="tabpanel" id="av-browse-' + view + '" aria-labelledby="av-browse-tab-' + view + '">' + content + '</section>'
+        }.join('\n')
+        def browse = searchPage.replace('<title>Search (', '<title>Browse (')
+            .replace('class="search-page"', 'class="search-page av-browse-page"')
+            .replaceFirst(/(?s)<main\b[^>]*>.*?<\/main>/,
+                java.util.regex.Matcher.quoteReplacement('<main role="main">' + tabs + panels + '</main>'))
+        new File(destinationDir, 'browse.html').setText(browse, 'UTF-8')
+
+        // Replace the three global navigation entries on every generator's pages, including active-page labels.
+        fileTree(destinationDir).matching { include '**/*.html' }.each { page ->
+            def relative = destinationDir.toPath().relativize(page.toPath())
+            def prefix = '../' * (relative.nameCount - 1)
+            def html = page.getText('UTF-8')
+            // Nested implementation references share the same chrome and browsing index as the main site.
+            html = html.replaceAll(/href="[^"]*resource-files\/offscreen\.css"/,
+                    'href="' + prefix + 'resource-files/offscreen.css"')
+                .replaceAll(/src="[^"]*script-files\/offscreen\.js"/,
+                    'src="' + prefix + 'script-files/offscreen.js"')
+            html = html.replaceAll(/(?s)(<ul\b[^>]*\bid="navbar-top-firstrow"[^>]*>)(.*?)(<\/ul>)/) { all, open, entries, close ->
+                boolean inserted = false
+                def links = entries.replaceAll(/(?s)<li\b[^>]*>.*?<\/li>/) { entry ->
+                    def label = entry.replaceAll(/<[^>]+>/, '').trim()
+                    if (label == 'Help') return ''
+                    if (label == 'Overview' && relative.getName(0).toString() == 'theme-creator')
+                        return '<li><a href="' + prefix + 'index.html">Overview</a></li>'
+                    if (!(label in ['Tree', 'Index', 'Search'])) return entry
+                    if (inserted) return ''
+                    inserted = true
+                    page.name == 'browse.html' ? '<li class="nav-bar-cell1-rev">Browse</li>' :
+                        '<li><a href="' + prefix + 'browse.html">Browse</a></li>'
+                }
+                if (!inserted) links = links.replaceFirst(/(<\/li>)/, '$1<li><a href="' + prefix + 'browse.html">Browse</a></li>')
+                open + links + close
+            }
+            // Brand the generated headers themselves, including nested Kotlin/Scala references.
+            if ((html =~ /<body\b/).find() && !html.contains('class="index-redirect-page"')) {
+                def logo = '<a class="av-header-logo" href="' + prefix + 'index.html" ' +
+                    'onclick="event.stopImmediatePropagation()" aria-label="OffscreenCleanroom overview"><img src="' + prefix +
+                    'resource-files/wiki-logo.png" alt="" width="32" height="32"></a>'
+                def header = relative.getName(0).toString() == 'kotlin' ?
+                    /<header\b[^>]*\bid="navigation-wrapper"[^>]*>/ :
+                    relative.getName(0).toString() == 'scala' ? /<div\b[^>]*\bid="header"[^>]*>/ :
+                    /<div\b[^>]*\bid="navbar-top"[^>]*>/
+                if (!(html =~ header).find()) throw new GradleException("Missing Wiki branding header: $page")
+                html = html.replaceFirst(header, '$0' + java.util.regex.Matcher.quoteReplacement(logo))
+                if (relative.toString() == 'index.html') {
+                    def overviewLogo = '<img class="av-overview-logo" src="resource-files/wiki-logo.png" ' +
+                        'alt="OffscreenCleanroom logo" width="150" height="150">'
+                    html = html.replaceFirst(/<div class="header">\s*<h1\b[^>]*\bclass="title"[^>]*>.*?<\/h1>\s*<\/div>/, '')
+                }
+            }
+            ['offscreen.css', 'wiki-native.css'].each { assetName ->
+                def asset = new File(destinationDir, 'resource-files/' + assetName)
+                if (asset.isFile()) {
+                    def revision = java.security.MessageDigest.getInstance('SHA-256').digest(asset.bytes).encodeHex().toString().take(12)
+                    html = html.replaceAll('(resource-files/' + java.util.regex.Pattern.quote(assetName) + ')(?:\\?[^"<>]*)?', '$1?v=' + revision)
+                }
+            }
+            ['wiki-syntax.js', 'wiki-native.css', 'offscreen.css'].each { assetName ->
+                def folder = assetName.endsWith('.js') ? 'script-files/' : 'resource-files/'
+                def asset = new File(destinationDir, folder + assetName)
+                if (asset.isFile()) {
+                    def revision = java.security.MessageDigest.getInstance('SHA-256').digest(asset.bytes).encodeHex().toString().take(12)
+                    html = html.replaceAll('(' + folder + java.util.regex.Pattern.quote(assetName) + ')(?:\\?[^"<>]*)?', '$1?v=' + revision)
+                }
+            }
+            page.setText(html, 'UTF-8')
+        }
+        // Autocomplete's "all results" link also opens the combined native search view.
+        def searchScript = new File(destinationDir, 'script-files/search.js')
+        searchScript.setText(searchScript.getText('UTF-8').replace('search.html?q=', 'browse.html?q='), 'UTF-8')
+    }
+}

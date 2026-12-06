@@ -1,0 +1,16 @@
+// Application sources are downloads, never part of the production mod source set.
+tasks.named('javadoc') {
+    inputs.dir('src/main/javadoc/application-examples')
+    inputs.file('gradle/application-examples.gradle')
+    doLast {
+        def path = 'com/sbancuz/offscreen/api/doc-files/applications.html'
+        copy {
+            from 'src/main/javadoc/application-examples'
+            into new File(destinationDir, 'com/sbancuz/offscreen/api/doc-files/application-examples')
+        }
+        def navigation = new File(destinationDir, 'docs-navigation.json')
+        def tree = new groovy.json.JsonSlurper().parse(navigation)
+        if (!tree.any { it.label == 'Examples' }) tree.add(2, [label: 'Examples', href: path])
+        navigation.setText(groovy.json.JsonOutput.toJson(tree), 'UTF-8')
+    }
+}

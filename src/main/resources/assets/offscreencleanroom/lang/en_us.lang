@@ -1,0 +1,16 @@
+offscreen.config.category.general=Window Frame Rates
+offscreen.config.general.focused_fps=Focused Window FPS Limit
+offscreen.config.general.unfocused_fps=Background Window FPS Limit
+
+offscreen.status.wait=Waiting for server…
+offscreen.status.wait.detail=The window is open. Its synchronized screen is not ready yet.
+offscreen.status.failed=Screen could not be opened
+offscreen.status.failure.timeout=The server did not send this screen in time.
+offscreen.status.failure.request_failed=The request could not be sent. Check your connection and try again.
+offscreen.status.failure.attachment_failed=The screen could not be initialized. Check that the client and server have matching addon versions.
+offscreen.status.failure.callback_failed=The synchronized screen stopped working. Its server session has been released.
+offscreen.status.timeout.help=Check that the addon registers the same factory on both sides and that the required mods match.
+offscreen.status.busy=Another screen is waiting for the server. Finish or close it before retrying.
+offscreen.status.retry=Retry
+offscreen.status.close=Close
+offscreen.status.scroll=Up/Down: scroll message

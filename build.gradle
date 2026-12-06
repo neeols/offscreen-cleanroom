@@ -1,0 +1,248 @@
+plugins {
+    id 'java'
+    id 'scala'
+    id 'org.jetbrains.dokka' version '2.2.0'
+    id 'org.jetbrains.kotlin.jvm' version '2.4.21'
+    id 'com.cleanroommc.cleanroomgradle'
+    id 'com.diffplug.spotless' version '8.10.4'
+}
+group = 'com.sbancuz.offscreen'
+// Artifact names follow the same version shown by Minecraft's mod list.
+version = new groovy.json.JsonSlurper().parse(file('src/main/resources/mcmod.info'))[0].version
+base { archivesName = 'OffscreenCleanroom-1.12.2' }
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+    withSourcesJar()
+    withJavadocJar()
+}
+kotlin {
+    jvmToolchain(25)
+    // Keep optional helper metadata readable by Avogadro's Kotlin 2.2 toolchain as well as newer Kotlin mods.
+    compilerOptions {
+        languageVersion = org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_2
+        apiVersion = org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_2
+    }
+}
+scala { scalaVersion = '3.9.0' }
+
+// These are documentation examples, not classes to load into Minecraft.
+sourceSets.main.java.exclude('**/doc-files/**')
+
+configurations { documentationLombok }
+dependencies { documentationLombok 'org.projectlombok:lombok:1.18.46' }
+
+// Javadoc does not run Lombok's compiler transformations. Expand a private copy
+// so the reference includes the same accessors/constructors as the compiled API.
+def documentationSources = layout.buildDirectory.dir('generated/javadoc-sources')
+tasks.register('delombok', JavaExec) {
+    group = 'documentation'
+    description = 'Expands Lombok in a generated copy solely for API documentation.'
+    classpath = configurations.documentationLombok
+    mainClass = 'lombok.launch.Main'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+    inputs.dir('src/main/java')
+    inputs.files(sourceSets.main.compileClasspath)
+    outputs.dir(documentationSources)
+    doFirst {
+        args = ['delombok', file('src/main/java').absolutePath,
+            '-d', documentationSources.get().asFile.absolutePath,
+            '--classpath', sourceSets.main.compileClasspath.asPath,
+            '--encoding', 'UTF-8']
+    }
+}
+
+spotless {
+    java {
+        target 'src/main/java/**/*.java', 'src/test/java/**/*.java'
+        targetExclude 'src/main/java/**/doc-files/**'
+        importOrder('java', 'javax', 'com', 'io', 'net', 'org', '')
+        eclipse('4.37').configFile('gradle/eclipse-formatter.xml')
+        trimTrailingWhitespace()
+        endWithNewline()
+    }
+}
+
+tasks.withType(Javadoc).configureEach {
+    dependsOn 'delombok'
+    source = fileTree(documentationSources) { include '**/*.java'; exclude '**/doc-files/**' }
+    options.addStringOption('sourcepath', documentationSources.get().asFile.absolutePath)
+    options.encoding = 'UTF-8'
+    options.docEncoding = 'UTF-8'
+    options.charSet = 'UTF-8'
+    // Include missing descriptions/tags as well as syntax/link checks. Generated
+    // Lombok accessors inherit their parameter/return documentation from fields.
+    options.addBooleanOption('Xdoclint:all', true)
+    options.addBooleanOption('Werror', true)
+    options.noTimestamp = true
+    options.addStringOption('-add-stylesheet', file('src/main/javadoc/offscreen.css').absolutePath)
+    options.addStringOption('-add-script', file('src/main/javadoc/offscreen.js').absolutePath)
+    inputs.dir('src/main/javadoc')
+    inputs.file('gradle/documentation-navigation.gradle')
+    inputs.files(fileTree('src/main/java') { include '**/doc-files/**' })
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.dir('licenses')
+    doLast {
+        // JDK 25 search matches store their displayed name in "name"; only status
+        // messages use "l". Keep dropdown accessibility labels aligned with both.
+        def searchScript = new File(destinationDir, 'script-files/search.js')
+        searchScript.setText(searchScript.getText('UTF-8').replace(
+            'categories[item.category] + " : " + item.l',
+            'categories[item.category] + " : " + (item.name || item.l)'), 'UTF-8')
+        copy {
+            from('licenses')
+            from('LICENSE')
+            into new File(destinationDir, 'legal/offscreen')
+        }
+    }
+}
+
+tasks.named('sourcesJar') {
+    includeEmptyDirs = false
+    from('LICENSE') { into 'META-INF' }
+    from('licenses') { into 'META-INF/licenses' }
+}
+
+tasks.named('javadoc', Javadoc) {
+    options.windowTitle = "OffscreenCleanroom ${project.version} API"
+    options.docTitle = "OffscreenCleanroom ${project.version} API"
+    options.overview = file('src/main/javadoc/overview.html').absolutePath
+    options.group('Public API', 'com.sbancuz.offscreen.api')
+    options.group('Window and input', 'com.sbancuz.offscreen.window*')
+    options.group('Integration adapters', 'com.sbancuz.offscreen.integration*')
+}
+
+tasks.register('validateJavadoc', Javadoc) {
+    description = 'Checks documentation syntax and links, including private implementation members.'
+    group = 'verification'
+    classpath = sourceSets.main.compileClasspath
+    destinationDir = layout.buildDirectory.dir('docs/javadoc-internal').get().asFile
+    options.memberLevel = JavadocMemberLevel.PRIVATE
+}
+
+// Compile downloadable examples against the real API without adding them to the mod.
+tasks.register('compileDocExamples', JavaCompile) {
+    group = 'verification'
+    description = 'Compiles the downloadable Java guide examples without packaging them.'
+    dependsOn 'classes'
+    source = fileTree('src/main/java') { include '**/doc-files/*.java' }
+    classpath = sourceSets.main.compileClasspath + sourceSets.main.output
+    destinationDirectory = layout.buildDirectory.dir('classes/docExamples')
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-proc:none']
+}
+
+tasks.named('check') { dependsOn 'validateJavadoc', 'compileDocExamples' }
+repositories {
+    mavenCentral()
+    maven { url = 'https://maven.blamejared.com'; content { includeGroup 'CraftTweaker2' } }
+    maven { url = 'https://cursemaven.com'; content { includeGroup 'curse.maven' } }
+    maven { url = 'https://maven.cleanroommc.com' }
+}
+dependencies {
+    compileOnly 'CraftTweaker2:CraftTweaker2-API:4.1.20.716'
+    compileOnly('CraftTweaker2:CraftTweaker2-MC1120-Main:1.12-4.1.20.716') { transitive = false }
+    compileOnly 'CraftTweaker2:ZenScript:4.1.20.716'
+    testImplementation 'CraftTweaker2:CraftTweaker2-API:4.1.20.716'
+    testImplementation('CraftTweaker2:CraftTweaker2-MC1120-Main:1.12-4.1.20.716') { transitive = false }
+    testImplementation 'CraftTweaker2:ZenScript:4.1.20.716'
+    compileOnly 'org.scala-lang:scala3-library_3:3.9.0'
+    testImplementation 'org.scala-lang:scala3-library_3:3.9.0'
+    compileOnly 'org.jetbrains.kotlin:kotlin-stdlib:2.4.21'
+    testImplementation 'org.jetbrains.kotlin:kotlin-stdlib:2.4.21'
+    compileOnly('com.cleanroommc:groovyscript:1.4.3:dev') { transitive = false }
+    testImplementation('com.cleanroommc:groovyscript:1.4.3:dev') { transitive = false }
+    implementation cleanroom.userdev('0.7.13-alpha')
+    compileOnly('com.cleanroommc:modularui:3.1.6:dev') { transitive = false }
+    compileOnly('mezz:jei:4.36.1:dev') { transitive = false }
+    compileOnly('curse.maven:neverenoughanimation-1062347:6533650') { transitive = false }
+    compileOnly 'org.projectlombok:lombok:1.18.46'
+    annotationProcessor 'org.projectlombok:lombok:1.18.46'
+    annotationProcessor 'org.ow2.asm:asm-tree:9.11.1'
+    annotationProcessor 'com.google.guava:guava:33.7.2-jre'
+    annotationProcessor 'com.google.code.gson:gson:2.15.0'
+    testImplementation('mezz:jei:4.36.1:dev') { transitive = false }
+    testImplementation('com.cleanroommc:modularui:3.1.6:dev') { transitive = false }
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+cleanroom {
+    runs {
+        client { configure {
+            username = 'Developer'
+            maxHeapSize = '2G'
+            workingDir = file('run/client')
+        } }
+        server { configure { maxHeapSize = '1G'; workingDir = file('run/server'); systemProperty 'terminal.jline', 'false'; systemProperty 'terminal.ansi', 'false' } }
+    }
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+tasks.withType(JavaExec).configureEach { systemProperty 'foundation.loadsall', 'false' }
+test { useJUnitPlatform() }
+jar {
+    // Some toolchain passes copy resources beside Java classes. Package the canonical resource output once.
+    // A differing duplicate is a build error, rather than silently selecting stale bytes.
+    eachFile { entry ->
+        def classes = layout.buildDirectory.dir('classes/java/main').get().asFile.toPath()
+        def original = entry.file.toPath()
+        def canonical = layout.buildDirectory.dir('resources/main').get().file(entry.path).asFile
+        if (original.startsWith(classes) && canonical.isFile()) {
+            if (!java.util.Arrays.equals(entry.file.bytes, canonical.bytes))
+                throw new GradleException("Conflicting generated resource: ${entry.path}")
+            entry.exclude()
+        }
+    }
+    // Keep documentation companions out of the installed runtime library.
+    exclude '**/doc-files/**'
+    from('UPSTREAM.json')
+    from('LICENSE') { into 'META-INF' }
+    manifest.attributes('MixinConfigs': 'mixins.offscreen.early.json,mixins.offscreen.late.json')
+}
+
+if (providers.gradleProperty('withIntegrations').isPresent()) {
+    dependencies {
+        runtimeOnly('com.cleanroommc:modularui:3.1.6:dev') { transitive = false }
+        runtimeOnly('mezz:jei:4.36.1:dev') { transitive = false }
+    }
+}
+tasks.withType(JavaCompile).configureEach { options.compilerArgs += ['-Xmaxerrs', '200'] }
+tasks.withType(AbstractArchiveTask).configureEach { preserveFileTimestamps = false; reproducibleFileOrder = true }
+tasks.matching { it.name in ['runClient', 'runServer'] }.configureEach {
+    dependsOn 'jar'
+    if (providers.gradleProperty('verifyDistributable').isPresent()) dependsOn 'reobfJar'
+    classpath = classpath.minus(sourceSets.main.output).filter { !it.name.startsWith('jei-') && !it.name.startsWith('modularui-') }
+    doFirst {
+        def mods = new File(workingDir, 'mods')
+        mods.mkdirs()
+        def modJar = providers.gradleProperty('verifyDistributable').isPresent()
+            ? layout.buildDirectory.file("libs/${base.archivesName.get()}-${version}.jar") : tasks.jar.archiveFile
+        copy { from modJar; into mods; rename { 'OffscreenCleanroom-development.jar' } }
+        configurations.runtimeClasspath.files.findAll { it.name.startsWith('jei-') || it.name.startsWith('modularui-') }.each { dep ->
+            copy { from dep; into mods }
+        }
+    }
+}
+
+ext.wikiName = 'Offscreen Wiki'
+ext.wikiGuidePath = 'com/sbancuz/offscreen/api/doc-files/languages.html'
+apply from: 'gradle/language-documentation.gradle'
+
+apply from: 'gradle/documentation-navigation.gradle'
+
+apply from: 'gradle/documentation-html.gradle'
+
+apply from: 'gradle/application-examples.gradle'
+
+def wikiBuild = file('gradle/wiki-recipes.gradle')
+if (wikiBuild.isFile()) {
+    apply from: wikiBuild
+}
+
+def retentionWorkspace = rootDir
+while (retentionWorkspace != null && !new File(retentionWorkspace, 'DEV_RETENTION.md').isFile())
+    retentionWorkspace = retentionWorkspace.parentFile
+if (retentionWorkspace != null) {
+    def helper = new File(retentionWorkspace, '.dev-retention/gradle.gradle')
+    if (!helper.isFile()) throw new GradleException('Restore the workspace retention tool before development tasks')
+    apply from: helper
+}

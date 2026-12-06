@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><title>OffscreenCleanroom API</title></head>
+<body>
+<div class="av-home">
+<div class="av-home-hero">
+<div class="av-home-intro"><div class="av-title-window"><div class="av-title-caption" role="presentation"><span class="av-title-minimize">&nbsp;</span><span class="av-title-maximize">&nbsp;</span><span class="av-title-close">&nbsp;</span></div><h1 class="av-home-title">Offscreen Wiki</h1></div>
+<p>OffscreenCleanroom lets mods open Minecraft screens in separate desktop windows. It provides a Java API for Minecraft 1.12.2 on Cleanroom, with optional ModularUI and Had Enough Items (HEI) support.</p>
+</div>
+<div class="av-home-mark"><img src="resource-files/wiki-logo.png" alt="OffscreenCleanroom logo" width="500" height="500"></div>
+</div>
+<div class="av-cards av-guide-cards">
+<a class="av-card" href="com/sbancuz/offscreen/api/doc-files/start.html"><strong>Your first window</strong><span>Install the library and open a screen from your addon.</span></a>
+<a class="av-card" href="com/sbancuz/offscreen/api/doc-files/integrations.html"><strong>Connect ModularUI and HEI</strong><span>Choose a local or server-backed screen, enable the ingredient overlay and handle readiness.</span></a>
+<a class="av-card" href="com/sbancuz/offscreen/api/doc-files/lifecycle.html"><strong>Save window values and connect controls to the server</strong><span>Keep each window’s values separate and connect controls to server storage.</span></a>
+<a class="av-card" href="com/sbancuz/offscreen/api/doc-files/animations.html"><strong>Animations and custom rendering</strong><span>Compose motion, transform elements and choose a caption font.</span></a>
+
+<a class="av-card" href="com/sbancuz/offscreen/api/doc-files/media.html"><strong>Images, video and audio</strong><span>Decode media in the background and draw it in an animated layer.</span></a>
+<a class="av-card" href="com/sbancuz/offscreen/api/doc-files/applications.html"><strong>Examples</strong><span>Build nine complete tools with source in Java, Kotlin, Scala, Groovy and ZenScript.</span></a>
+<a class="av-card" href="com/sbancuz/offscreen/api/doc-files/troubleshooting.html"><strong>Troubleshooting</strong><span>Find help with installation, input, scaling, and window behavior.</span></a>
+<a class="av-card" href="com/sbancuz/offscreen/api/doc-files/languages.html"><strong>API recipes</strong><span>Create screens, handle input and connect server-backed controls.</span></a>
+<div class="av-card av-api-shortcuts" role="group" aria-label="API Shortcuts"><strong>API Shortcuts</strong><ul><li><a href="com/sbancuz/offscreen/api/OffscreenAPI.html">Window API reference</a></li><li><a href="com/sbancuz/offscreen/integration/mui2/OffscreenSimpleFactory.html">Factory API reference</a></li><li><a href="com/sbancuz/offscreen/api/HostUI.html">Custom screen callbacks</a></li><li><a href="com/sbancuz/offscreen/api/OffscreenButtons.html">Buttons</a></li></ul></div>
+</div>
+<p>Call the window API on Minecraft's main client thread. Offscreen draws each window on that thread and restores the game's rendering state afterwards.</p>
+<p>ModularUI and HEI adapters load when those mods are installed. Offscreen requires Cleanroom's SDL/LWJGLY backend; it cannot run on ordinary Forge's LWJGL2 backend.</p>
+<p><a href="allclasses-index.html">Browse all classes and interfaces</a></p>
+<p class="av-sources">Original Offscreen by sbancuz, released under the <a href="legal/offscreen/LICENSE">MIT license</a>.</p>
+</div>
+</body>
+</html>

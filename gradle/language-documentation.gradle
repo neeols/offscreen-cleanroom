@@ -1,0 +1,74 @@
+// One browsable site contains native Java, KDoc and Scala 3 API documentation and language guides.
+// Kotlin sources alone are documented here: Java keeps its strict native doclet and Scala its native Scaladoc.
+dokka {
+    dokkaPublications.html {
+        moduleName.set(project.ext.wikiName)
+        failOnWarning.set(true)
+        offlineMode.set(true)
+    }
+    dokkaSourceSets.named('main') {
+        sourceRoots.setFrom(file('src/main/kotlin'))
+        classpath.from(sourceSets.main.compileClasspath, sourceSets.main.output)
+        reportUndocumented.set(true)
+        jdkVersion.set(25)
+    }
+}
+
+tasks.named('scaladoc') {
+    dependsOn 'compileScala'
+    scalaDocOptions.additionalParameters = ['-project', project.ext.wikiName, '-project-version', project.version.toString(), '-Ygenerate-inkuire']
+}
+tasks.named('javadoc', Javadoc) {
+    dependsOn 'scaladoc', 'dokkaGeneratePublicationHtml'
+    options.windowTitle = project.ext.wikiName
+    options.docTitle = project.ext.wikiName
+    inputs.dir(tasks.named('scaladoc').map { it.destinationDir })
+    inputs.dir(tasks.named('dokkaGeneratePublicationHtml').flatMap { it.outputDirectory })
+    inputs.file('gradle/language-documentation.gradle')
+    doLast {
+        copy { from tasks.named('dokkaGeneratePublicationHtml').get().outputDirectory; into new File(destinationDir, 'kotlin') }
+        copy { from tasks.named('scaladoc').get().destinationDir; into new File(destinationDir, 'scala') }
+        // Scaladoc's AJAX routing can assume a jQuery global absent from the standalone generator. Native static
+        // navigation works on HTTP and file URLs; the Overview link also bypasses that router.
+        def scalaUx = new File(destinationDir, 'scala/scripts/ux.js')
+        def nativeUx = scalaUx.getText('UTF-8')
+        def guard = 'if (href === "") {'
+        if (!nativeUx.contains(guard)) throw new GradleException('Review the pinned Scaladoc anchor handler')
+        scalaUx.setText(nativeUx.replace(guard, 'if (href === "" || typeof window.jQuery !== "function") {'), 'UTF-8')
+        def javaPages = [:]
+        fileTree(destinationDir).matching { include '**/*.html'; exclude 'kotlin/**', 'scala/**' }.each { type ->
+            def path = destinationDir.toPath().relativize(type.toPath()).toString().replace('\\', '/')
+            if (type.name ==~ /[A-Z][A-Za-z0-9.]*\.html/) javaPages[path - '.html'] = path
+        }
+        ['kotlin', 'scala'].each { language ->
+            def base = new File(destinationDir, language).toPath()
+            fileTree(base.toFile()).matching { include '**/*.html' }.each { page ->
+                def prefix = '../' * base.relativize(page.toPath()).nameCount
+                def back = '<a class="av-overview-back" href="' + prefix +
+                        'index.html" onclick="event.stopImmediatePropagation()" aria-label="Back to Offscreen overview">' +
+                        '<span aria-hidden="true">←</span> Overview</a>'
+                def assets = '<link rel="stylesheet" href="' + prefix + 'resource-files/wiki-native.css">'
+                def html = page.getText('UTF-8')
+                // Dokka's asynchronous navigation.html fragment has no page header and must remain a fragment.
+                if (html =~ /<body\b/) {
+                    def header = language == 'kotlin' ? /<header\b[^>]*\bid="navigation-wrapper"[^>]*>/ :
+                            /<div\b[^>]*\bclass="header-container-left"[^>]*>/
+                    if (!(html =~ header).find()) throw new GradleException("Missing native header: $page")
+                    html = html.replaceFirst(/<\/head>/, assets + '$0').replaceFirst(header, '$0' + back)
+                }
+                html = html.replaceAll(/<span data-unresolved-link="([^"\/]+)\/([^"\/]+)\/\/\/PointingToDeclaration\/">([^<]+)<\/span>/) {
+                    all, pkg, name, label ->
+                    def target = javaPages[pkg.replace('.', '/') + '/' + name]
+                    target ? "<a href=\"${prefix}${target}\">${label}</a>" : all
+                }
+                page.setText(html, 'UTF-8')
+            }
+        }
+    }
+}
+
+tasks.register('wiki') {
+    group = 'documentation'
+    description = 'Builds the combined Wiki with Java guides/API, Kotlin KDoc and native Scala 3 Scaladoc.'
+    dependsOn 'javadoc'
+}
