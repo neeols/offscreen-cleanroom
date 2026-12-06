@@ -65,6 +65,21 @@ loadScripts(document, 'script');</script>
 <h2 id="text-size">Keep text crisp while resizing</h2>
 <p>Call <code>window.guiScale(1)</code> on the client thread to keep text and controls at one drawable pixel per GUI unit, regardless of window size. Use <code>2</code> for double-sized pixels, or <code>0</code> to follow Minecraft's GUI scale again. This changes the coordinate space for layout and input together; it does not resize the desktop window. Keep the returned window handle and close it through its usual lifecycle.</p>
 <p>Java, Kotlin, GroovyScript and Scala 3 use <code>window.guiScale(1)</code>; CraftTweaker uses <code>window.guiScale(1);</code> on its window facade. For button labels, <code>button.pixelTextScale(2)</code> selects a whole-number enlargement independently of button dimensions. Java's native button builder accepts <code>pixelTextScale(2f)</code>. Prefer whole-number scales for Minecraft's bitmap font; fractional <code>textScale</code> remains available for fonts designed for it.</p>
+<h2 id="resize-steps">Snap the native window to fixed scales</h2>
+<p>For a viewer laid out at 320 × 240 GUI units, pass its dimensions and the scales you want to offer. Offscreen fits the window to the closest allowed scale first. Drag the native Windows border past the midpoint between two steps to resize. At 2× the client area is exactly 640 × 480 pixels.</p>
+<ul>
+    <li>Java and GroovyScript use <code>window.setResizeScales(320, 240, 1, 2, 3)</code>. Java can also pass <code>new int[] {1, 2, 3}</code>.</li>
+    <li>Kotlin uses <code>window.setResizeScales(320, 240, *intArrayOf(1, 2, 3))</code>.</li>
+    <li>Scala 3 uses <code>window.setResizeScales(320, 240, Array(1, 2, 3)*)</code>.</li>
+    <li>CraftTweaker uses <code>window.setResizeScales(320, 240, [1, 2, 3]);</code>.</li>
+</ul>
+<p>Scales can be in any order and can skip values, such as 1×, 2× and 4×. Pass whole numbers from 1 to 16 that fit the display. Call <a href="../../window/Window.html#setResizeScales(int,int,int...)"><code>setResizeScales</code></a> again when the viewer dimensions change. <a href="../../window/Window.html#clearResizeScales()"><code>clearResizeScales()</code></a> restores ordinary border resizing at the current size.</p>
+<p>The method returns <code>false</code> when native steps are unavailable. For a fixed-size fallback on the native window handle, call <a href="../../window/Window.html#fitGui(int,int,int)"><code>fitGui(320, 240, 1)</code></a> and <code>setResizable(false)</code>. On Windows use the system title bar to enable the stepped border.</p>
+
+<p>For a button that moves a viewer from Minecraft to the desktop, use <a href="../OffscreenButtons.html#popOutHidden(java.lang.String,boolean,java.util.function.Consumer,java.util.function.Consumer,java.lang.Runnable)"><code>OffscreenButtons.popOutHidden</code></a>. Install the viewer in the supplied window and close the original GUI in the shown callback. If the window allows transparent content, call <a href="../../window/Window.html#setOpaqueContent(boolean)"><code>setOpaqueContent</code></a> when switching to an opaque theme.</p>
+
+<p>To give one window its own frame rate, call <a href="../../window/Window.html#setFrameRateLimit(java.util.function.IntSupplier)"><code>setFrameRateLimit</code></a> with a function that returns its FPS cap. Offscreen reads the value on the client thread before drawing. A return value of zero removes the cap, and passing <code>null</code> restores Offscreen's focus-based settings.</p>
+
 <h2 id="start-screen">Create a screen</h2>
 <p>First, create a class that extends <code>GuiScreen</code>. Offscreen will call its drawing and input methods on the client thread. In this example, <code>drawScreen</code> fills the window with a dark background and draws a message in the center.</p>
 <p>You can copy the class below, or <a href="HelloScreen.java">download the complete HelloScreen.java example</a>, which also includes an <code>open()</code> helper. Adjust the package declaration for your addon.</p>

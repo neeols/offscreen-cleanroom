@@ -1033,6 +1033,14 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Releases remembered held keys/buttons when input ownership changes.</div>
 </dd>
+<dt><a href="com/sbancuz/offscreen/api/script/OffscreenWindows.Window.html#clearResizeScales()" class="member-name-link">clearResizeScales()</a> - Method in class com.sbancuz.offscreen.api.script.<a href="com/sbancuz/offscreen/api/script/OffscreenWindows.Window.html" title="class in com.sbancuz.offscreen.api.script">OffscreenWindows.Window</a></dt>
+<dd>
+<div class="block">Restores ordinary native resizing without changing the current size or scale.</div>
+</dd>
+<dt><a href="com/sbancuz/offscreen/window/Window.html#clearResizeScales()" class="member-name-link">clearResizeScales()</a> - Method in class com.sbancuz.offscreen.window.<a href="com/sbancuz/offscreen/window/Window.html" title="class in com.sbancuz.offscreen.window">Window</a></dt>
+<dd>
+<div class="block">Clears native resize steps and restores the original resize controls.</div>
+</dd>
 <dt><a href="com/sbancuz/offscreen/api/widgets/WidgetTree.html#click(int,int,int)" class="member-name-link">click(int, int, int)</a> - Method in class com.sbancuz.offscreen.api.widgets.<a href="com/sbancuz/offscreen/api/widgets/WidgetTree.html" title="class in com.sbancuz.offscreen.api.widgets">WidgetTree</a></dt>
 <dd>
 <div class="block">Focuses and activates one control.</div>
@@ -2050,6 +2058,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Returns true after completion, cancellation or failure.</div>
 </dd>
+<dt><a href="com/sbancuz/offscreen/window/Window.html#fitGui(int,int,int)" class="member-name-link">fitGui(int, int, int)</a> - Method in class com.sbancuz.offscreen.window.<a href="com/sbancuz/offscreen/window/Window.html" title="class in com.sbancuz.offscreen.window">Window</a></dt>
+<dd>
+<div class="block">Sets the GUI scale and fits the client area to a GUI's dimensions.</div>
+</dd>
 <dt><a href="com/sbancuz/offscreen/api/script/OffscreenPanel.Context.html#flag(java.lang.String)" class="member-name-link">flag(String)</a> - Method in class com.sbancuz.offscreen.api.script.<a href="com/sbancuz/offscreen/api/script/OffscreenPanel.Context.html" title="class in com.sbancuz.offscreen.api.script">OffscreenPanel.Context</a></dt>
 <dd>
 <div class="block">Declares or updates a boolean binding.</div>
@@ -2633,6 +2645,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Retains the original empty constructor; this mixin is transformed into its target, not instantiated by addons.</div>
 </dd>
+<dt><a href="com/sbancuz/offscreen/window/Window.html#guiScale()" class="member-name-link">guiScale()</a> - Method in class com.sbancuz.offscreen.window.<a href="com/sbancuz/offscreen/window/Window.html" title="class in com.sbancuz.offscreen.window">Window</a></dt>
+<dd>
+<div class="block">Returns the current fixed scale, including a step selected by the native resize border.</div>
+</dd>
 <dt><a href="com/sbancuz/offscreen/api/script/OffscreenWindows.Window.html#guiScale(int)" class="member-name-link">guiScale(int)</a> - Method in class com.sbancuz.offscreen.api.script.<a href="com/sbancuz/offscreen/api/script/OffscreenWindows.Window.html" title="class in com.sbancuz.offscreen.api.script">OffscreenWindows.Window</a></dt>
 <dd>
 <div class="block">Keeps fonts and GUI coordinates at a fixed integer drawable-pixel scale during resize.</div>
@@ -2857,6 +2873,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/sbancuz/offscreen/api/HostUIBuilder.PointerEvent.html#heldMillis()" class="member-name-link">heldMillis()</a> - Method in record class com.sbancuz.offscreen.api.<a href="com/sbancuz/offscreen/api/HostUIBuilder.PointerEvent.html" title="class in com.sbancuz.offscreen.api">HostUIBuilder.PointerEvent</a></dt>
 <dd>
 <div class="block">Returns the value of the <a href="./com/sbancuz/offscreen/api/HostUIBuilder.PointerEvent.html#param-heldMillis"><code>heldMillis</code></a> record component.</div>
+</dd>
+<dt><a href="com/sbancuz/offscreen/window/Window.html#hidden(java.lang.String,boolean)" class="member-name-link">hidden(String, boolean)</a> - Static method in class com.sbancuz.offscreen.window.<a href="com/sbancuz/offscreen/window/Window.html" title="class in com.sbancuz.offscreen.window">Window</a></dt>
+<dd>
+<div class="block">Creates a hidden window with a native title bar.</div>
 </dd>
 <dt><a href="com/sbancuz/offscreen/window/Window.html#hidden(java.lang.String,com.sbancuz.offscreen.api.WindowChrome,boolean)" class="member-name-link">hidden(String, WindowChrome, boolean)</a> - Static method in class com.sbancuz.offscreen.window.<a href="com/sbancuz/offscreen/window/Window.html" title="class in com.sbancuz.offscreen.window">Window</a></dt>
 <dd>
@@ -4784,6 +4804,10 @@ then text.</div>
 <dd>
 <div class="block">Makes a callback for any custom button or GUI framework.</div>
 </dd>
+<dt><a href="com/sbancuz/offscreen/api/OffscreenButtons.html#popOutHidden(java.lang.String,boolean,java.util.function.Consumer,java.util.function.Consumer,java.lang.Runnable)" class="member-name-link">popOutHidden(String, boolean, Consumer, Consumer, Runnable)</a> - Static method in class com.sbancuz.offscreen.api.<a href="com/sbancuz/offscreen/api/OffscreenButtons.html" title="class in com.sbancuz.offscreen.api">OffscreenButtons</a></dt>
+<dd>
+<div class="block">Creates a native pop-out and shows it after its first screen is installed.</div>
+</dd>
 <dt><a href="com/sbancuz/offscreen/api/OffscreenButtons.html#popOutWindow(java.util.function.Supplier,java.util.function.Consumer,java.util.function.Consumer)" class="member-name-link">popOutWindow(Supplier, Consumer, Consumer)</a> - Static method in class com.sbancuz.offscreen.api.<a href="com/sbancuz/offscreen/api/OffscreenButtons.html" title="class in com.sbancuz.offscreen.api">OffscreenButtons</a></dt>
 <dd>
 <div class="block">Creates a pop-out with caller-selected native presentation, such as transparent custom chrome.</div>
@@ -5156,7 +5180,7 @@ then text.</div>
 </dd>
 <dt><a href="com/sbancuz/offscreen/window/Renderer.html#%3Cinit%3E()" class="member-name-link">Renderer()</a> - Constructor for class com.sbancuz.offscreen.window.<a href="com/sbancuz/offscreen/window/Renderer.html" title="class in com.sbancuz.offscreen.window">Renderer</a></dt>
 <dd>
-<div class="block">Creates renderer bookkeeping; GL objects are allocated later with a current context.</div>
+<div class="block">Creates renderer bookkeeping and selects the presentation context on the first present call.</div>
 </dd>
 <dt><a href="com/sbancuz/offscreen/window/Window.html#renderExternal(com.sbancuz.offscreen.api.client.RenderAttachments.Stage,float)" class="member-name-link">renderExternal(RenderAttachments.Stage, float)</a> - Method in class com.sbancuz.offscreen.window.<a href="com/sbancuz/offscreen/window/Window.html" title="class in com.sbancuz.offscreen.window">Window</a></dt>
 <dd>
@@ -5624,6 +5648,10 @@ play.</div>
 <dd>
 <div class="block">Focus state maintained by the input router from native focus events.</div>
 </dd>
+<dt><a href="com/sbancuz/offscreen/window/Window.html#setFrameRateLimit(java.util.function.IntSupplier)" class="member-name-link">setFrameRateLimit(IntSupplier)</a> - Method in class com.sbancuz.offscreen.window.<a href="com/sbancuz/offscreen/window/Window.html" title="class in com.sbancuz.offscreen.window">Window</a></dt>
+<dd>
+<div class="block">Overrides this window's focused and background FPS limits.</div>
+</dd>
 <dt><a href="com/sbancuz/offscreen/window/Window.html#setFullscreen(boolean)" class="member-name-link">setFullscreen(boolean)</a> - Method in class com.sbancuz.offscreen.window.<a href="com/sbancuz/offscreen/window/Window.html" title="class in com.sbancuz.offscreen.window">Window</a></dt>
 <dd>
 <div class="block">Enters/leaves true desktop fullscreen, distinct from maximizing.</div>
@@ -5656,6 +5684,10 @@ play.</div>
 <dd>
 <div class="block">Sets whole-window opacity; caption opacity is configured separately through WindowChrome.</div>
 </dd>
+<dt><a href="com/sbancuz/offscreen/window/Window.html#setOpaqueContent(boolean)" class="member-name-link">setOpaqueContent(boolean)</a> - Method in class com.sbancuz.offscreen.window.<a href="com/sbancuz/offscreen/window/Window.html" title="class in com.sbancuz.offscreen.window">Window</a></dt>
+<dd>
+<div class="block">Controls whether the finished GUI content is fully opaque, even if its widgets write translucent pixels.</div>
+</dd>
 <dt><a href="com/sbancuz/offscreen/window/Window.html#setPresentationStatus(com.sbancuz.offscreen.api.WindowStatus.State,com.sbancuz.offscreen.api.WindowStatus.FailureReason,java.lang.String)" class="member-name-link">setPresentationStatus(WindowStatus.State, WindowStatus.FailureReason, String)</a> - Method in class com.sbancuz.offscreen.window.<a href="com/sbancuz/offscreen/window/Window.html" title="class in com.sbancuz.offscreen.window">Window</a></dt>
 <dd>
 <div class="block">Records synchronized presentation state on the client thread.</div>
@@ -5667,6 +5699,15 @@ play.</div>
 <dt><a href="com/sbancuz/offscreen/api/OffscreenAPI.html#setResizable(com.sbancuz.offscreen.window.Window,boolean)" class="member-name-link">setResizable(Window, boolean)</a> - Static method in class com.sbancuz.offscreen.api.<a href="com/sbancuz/offscreen/api/OffscreenAPI.html" title="class in com.sbancuz.offscreen.api">OffscreenAPI</a></dt>
 <dd>
 <div class="block">Changes native edge-resizing permission without preventing programmatic resize.</div>
+</dd>
+<dt><a href="com/sbancuz/offscreen/api/script/OffscreenWindows.Window.html#setResizeScales(int,int,int%5B%5D)" class="member-name-link">setResizeScales(int, int, int[])</a> - Method in class com.sbancuz.offscreen.api.script.<a href="com/sbancuz/offscreen/api/script/OffscreenWindows.Window.html" title="class in com.sbancuz.offscreen.api.script">OffscreenWindows.Window</a></dt>
+<dd>
+<div class="block">Fits the window and lets its native border snap between the supplied GUI scales on Windows.</div>
+</dd>
+<dt><a href="com/sbancuz/offscreen/window/Window.html#setResizeScales(int,int,int...)" class="member-name-link">setResizeScales(int, int, int...)</a> - Method in class com.sbancuz.offscreen.window.<a href="com/sbancuz/offscreen/window/Window.html" title="class in com.sbancuz.offscreen.window">Window</a></dt>
+<dd>
+<div class="block">Fits the GUI to the allowed scale nearest its current scale, then snaps native border drags between the supplied
+scales.</div>
 </dd>
 <dt><a href="com/sbancuz/offscreen/mixins/late/HeiInternalAccessor.html#setRuntime(mezz.jei.runtime.JeiRuntime)" class="member-name-link">setRuntime(JeiRuntime)</a> - Static method in interface com.sbancuz.offscreen.mixins.late.<a href="com/sbancuz/offscreen/mixins/late/HeiInternalAccessor.html" title="interface in com.sbancuz.offscreen.mixins.late">HeiInternalAccessor</a></dt>
 <dd>
@@ -5773,6 +5814,8 @@ ModularUI screen is open in Minecraft's main window.</div>
 <dd>
 <div class="block">Returns an owned independent snapshot, never a live server GUI.</div>
 </dd>
+<dt><a href="com/sbancuz/offscreen/api/doc-files/start.html#resize-steps" class="search-tag-link">Snap the native window to fixed scales</a> - Section in package com.sbancuz.offscreen.api</dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sbancuz/offscreen/api/OffscreenButtons.Builder.html#sound(boolean)" class="member-name-link">sound(boolean)</a> - Method in class com.sbancuz.offscreen.api.<a href="com/sbancuz/offscreen/api/OffscreenButtons.Builder.html" title="class in com.sbancuz.offscreen.api">OffscreenButtons.Builder</a></dt>
 <dd>
 <div class="block">Chooses whether activation plays Minecraft's click sound.</div>

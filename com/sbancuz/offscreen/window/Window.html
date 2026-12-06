@@ -98,6 +98,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#requestClose()" tabindex="0">requestClose()</a></li>
 <li><a href="#show()" tabindex="0">show()</a></li>
 <li><a href="#hidden(java.lang.String,com.sbancuz.offscreen.api.WindowChrome,boolean)" tabindex="0">hidden(String, WindowChrome, boolean)</a></li>
+<li><a href="#hidden(java.lang.String,boolean)" tabindex="0">hidden(String, boolean)</a></li>
 <li><a href="#isFocused()" tabindex="0">isFocused()</a></li>
 <li><a href="#setPresentationStatus(com.sbancuz.offscreen.api.WindowStatus.State,com.sbancuz.offscreen.api.WindowStatus.FailureReason,java.lang.String)" tabindex="0">setPresentationStatus(WindowStatus.State, WindowStatus.FailureReason, String)</a></li>
 <li><a href="#getStatus()" tabindex="0">getStatus()</a></li>
@@ -105,7 +106,9 @@ loadScripts(document, 'script');</script>
 <li><a href="#destroy()" tabindex="0">destroy()</a></li>
 <li><a href="#sdlError()" tabindex="0">sdlError()</a></li>
 <li><a href="#tryRenderFrame()" tabindex="0">tryRenderFrame()</a></li>
+<li><a href="#setFrameRateLimit(java.util.function.IntSupplier)" tabindex="0">setFrameRateLimit(IntSupplier)</a></li>
 <li><a href="#guiScale(int)" tabindex="0">guiScale(int)</a></li>
+<li><a href="#guiScale()" tabindex="0">guiScale()</a></li>
 <li><a href="#capture(long)" tabindex="0">capture(long)</a></li>
 <li><a href="#setUI(com.sbancuz.offscreen.api.HostUI)" tabindex="0">setUI(HostUI)</a></li>
 <li><a href="#push(com.sbancuz.offscreen.api.HostUI)" tabindex="0">push(HostUI)</a></li>
@@ -113,6 +116,9 @@ loadScripts(document, 'script');</script>
 <li><a href="#getCurrentUI()" tabindex="0">getCurrentUI()</a></li>
 <li><a href="#getScreenDepth()" tabindex="0">getScreenDepth()</a></li>
 <li><a href="#resize(int,int)" tabindex="0">resize(int, int)</a></li>
+<li><a href="#fitGui(int,int,int)" tabindex="0">fitGui(int, int, int)</a></li>
+<li><a href="#setResizeScales(int,int,int...)" tabindex="0">setResizeScales(int, int, int...)</a></li>
+<li><a href="#clearResizeScales()" tabindex="0">clearResizeScales()</a></li>
 <li><a href="#setResizable(boolean)" tabindex="0">setResizable(boolean)</a></li>
 <li><a href="#isResizable()" tabindex="0">isResizable()</a></li>
 <li><a href="#setOpacity(float)" tabindex="0">setOpacity(float)</a></li>
@@ -126,6 +132,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#setClearColor(float,float,float,float)" tabindex="0">setClearColor(float, float, float, float)</a></li>
 <li><a href="#setClearColor(int)" tabindex="0">setClearColor(int)</a></li>
 <li><a href="#setBackground(java.lang.Runnable)" tabindex="0">setBackground(Runnable)</a></li>
+<li><a href="#setOpaqueContent(boolean)" tabindex="0">setOpaqueContent(boolean)</a></li>
 <li><a href="#update()" tabindex="0">update()</a></li>
 <li><a href="#keyDown(int)" tabindex="0">keyDown(int)</a></li>
 <li><a href="#mouseButtonDown(int)" tabindex="0">mouseButtonDown(int)</a></li>
@@ -280,33 +287,45 @@ and the outer rendering entry point restores Minecraft.</div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Releases remembered held keys/buttons when input ownership changes.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../api/animation/MotionBounds.html" title="class in com.sbancuz.offscreen.api.animation">MotionBounds</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#desktopBounds()" class="member-name-link">desktopBounds</a>()</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#clearResizeScales()" class="member-name-link">clearResizeScales</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Clears native resize steps and restores the original resize controls.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../api/animation/MotionBounds.html" title="class in com.sbancuz.offscreen.api.animation">MotionBounds</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#desktopBounds()" class="member-name-link">desktopBounds</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Reads current native desktop geometry; coordinates may be negative on secondary monitors.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#destroy()" class="member-name-link">destroy</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#destroy()" class="member-name-link">destroy</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Releases input, GUI adapters, graphics objects, native context/window, and event storage.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../api/animation/MotionBounds.html" title="class in com.sbancuz.offscreen.api.animation">MotionBounds</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#displayBounds()" class="member-name-link">displayBounds</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../api/animation/MotionBounds.html" title="class in com.sbancuz.offscreen.api.animation">MotionBounds</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#displayBounds()" class="member-name-link">displayBounds</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns usable area of the current monitor, in the same coordinates used by position.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../api/client/AnimatedElement.html" title="class in com.sbancuz.offscreen.api.client">AnimatedElement</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#element(double,double,double,double)" class="member-name-link">element</a><wbr>(double&nbsp;x,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../api/client/AnimatedElement.html" title="class in com.sbancuz.offscreen.api.client">AnimatedElement</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#element(double,double,double,double)" class="member-name-link">element</a><wbr>(double&nbsp;x,
  double&nbsp;y,
  double&nbsp;width,
  double&nbsp;height)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Creates an individually animated element/layer that is disposed with this window.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#exitAnimation(com.sbancuz.offscreen.api.animation.Timeline)" class="member-name-link">exitAnimation</a><wbr>(<a href="../api/animation/Timeline.html" title="class in com.sbancuz.offscreen.api.animation">Timeline</a>&nbsp;timeline)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#exitAnimation(com.sbancuz.offscreen.api.animation.Timeline)" class="member-name-link">exitAnimation</a><wbr>(<a href="../api/animation/Timeline.html" title="class in com.sbancuz.offscreen.api.animation">Timeline</a>&nbsp;timeline)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Configures a finite visual exit.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#fitGui(int,int,int)" class="member-name-link">fitGui</a><wbr>(int&nbsp;width,
+ int&nbsp;height,
+ int&nbsp;scale)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Sets the GUI scale and fits the client area to a GUI's dimensions.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../api/WindowChrome.html" title="class in com.sbancuz.offscreen.api">WindowChrome</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getChrome()" class="member-name-link">getChrome</a>()</code></div>
@@ -368,15 +387,26 @@ and the outer rendering entry point restores Minecraft.</div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Requested window title, also used by public title lookup.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#guiScale(int)" class="member-name-link">guiScale</a><wbr>(int&nbsp;scale)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#guiScale()" class="member-name-link">guiScale</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the current fixed scale, including a step selected by the native resize border.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#guiScale(int)" class="member-name-link">guiScale</a><wbr>(int&nbsp;scale)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Pins text and GUI geometry to a stable integer pixel scale across resizes.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#hasFrame()" class="member-name-link">hasFrame</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#hasFrame()" class="member-name-link">hasFrame</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns true after a complete framebuffer has been allocated.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="Window.html" title="class in com.sbancuz.offscreen.window">Window</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#hidden(java.lang.String,boolean)" class="member-name-link">hidden</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;title,
+ boolean&nbsp;transparent)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Creates a hidden window with a native title bar.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="Window.html" title="class in com.sbancuz.offscreen.window">Window</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#hidden(java.lang.String,com.sbancuz.offscreen.api.WindowChrome,boolean)" class="member-name-link">hidden</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;title,
@@ -511,20 +541,30 @@ and the outer rendering entry point restores Minecraft.</div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Focus state maintained by the input router from native focus events.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setFullscreen(boolean)" class="member-name-link">setFullscreen</a><wbr>(boolean&nbsp;value)</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setFrameRateLimit(java.util.function.IntSupplier)" class="member-name-link">setFrameRateLimit</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/IntSupplier.html" title="class or interface in java.util.function" class="external-link">IntSupplier</a>&nbsp;limit)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Enters/leaves true desktop fullscreen, distinct from maximizing.</div>
+<div class="block">Overrides this window's focused and background FPS limits.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setIcon(java.awt.image.BufferedImage)" class="member-name-link">setIcon</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.desktop/java/awt/image/BufferedImage.html" title="class or interface in java.awt.image" class="external-link">BufferedImage</a>&nbsp;image)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setFullscreen(boolean)" class="member-name-link">setFullscreen</a><wbr>(boolean&nbsp;value)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Copies an image into this native window's icon.</div>
+<div class="block">Enters/leaves true desktop fullscreen, distinct from maximizing.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setOpacity(float)" class="member-name-link">setOpacity</a><wbr>(float&nbsp;value)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setIcon(java.awt.image.BufferedImage)" class="member-name-link">setIcon</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.desktop/java/awt/image/BufferedImage.html" title="class or interface in java.awt.image" class="external-link">BufferedImage</a>&nbsp;image)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Copies an image into this native window's icon.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setOpacity(float)" class="member-name-link">setOpacity</a><wbr>(float&nbsp;value)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Changes opacity of the entire native window, including the title bar and content.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setOpaqueContent(boolean)" class="member-name-link">setOpaqueContent</a><wbr>(boolean&nbsp;opaque)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Controls whether the finished GUI content is fully opaque, even if its widgets write translucent pixels.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setPresentationStatus(com.sbancuz.offscreen.api.WindowStatus.State,com.sbancuz.offscreen.api.WindowStatus.FailureReason,java.lang.String)" class="member-name-link">setPresentationStatus</a><wbr>(<a href="../api/WindowStatus.State.html" title="enum class in com.sbancuz.offscreen.api">WindowStatus.State</a>&nbsp;state,
@@ -538,34 +578,42 @@ and the outer rendering entry point restores Minecraft.</div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Enables/disables native edge resizing, with or without custom chrome.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setTitle(java.lang.String)" class="member-name-link">setTitle</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;title)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setResizeScales(int,int,int...)" class="member-name-link">setResizeScales</a><wbr>(int&nbsp;width,
+ int&nbsp;height,
+ int...&nbsp;scales)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Fits the GUI to the allowed scale nearest its current scale, then snaps native border drags between the supplied
+scales.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setTitle(java.lang.String)" class="member-name-link">setTitle</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;title)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Stores and requests a new native title, then restores Minecraft's context.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setUI(com.sbancuz.offscreen.api.HostUI)" class="member-name-link">setUI</a><wbr>(<a href="../api/HostUI.html" title="interface in com.sbancuz.offscreen.api">HostUI</a>&nbsp;ui)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setUI(com.sbancuz.offscreen.api.HostUI)" class="member-name-link">setUI</a><wbr>(<a href="../api/HostUI.html" title="interface in com.sbancuz.offscreen.api">HostUI</a>&nbsp;ui)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Disposes the current navigation stack and installs a new root adapter.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#show()" class="member-name-link">show</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#show()" class="member-name-link">show</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Shows a previously hidden native owner; useful after configuring an entrance at time zero.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../api/client/FrameImage.html" title="class in com.sbancuz.offscreen.api.client">FrameImage</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#snapshot()" class="member-name-link">snapshot</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../api/client/FrameImage.html" title="class in com.sbancuz.offscreen.api.client">FrameImage</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#snapshot()" class="member-name-link">snapshot</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns an owned independent snapshot, never a live server GUI.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#tryRenderFrame()" class="member-name-link">tryRenderFrame</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#tryRenderFrame()" class="member-name-link">tryRenderFrame</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Services closure or draws one rate-limited frame, then restores Minecraft's context.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#update()" class="member-name-link">update</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#update()" class="member-name-link">update</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Services closure or updates the visible screen under borrowed input/framework state.</div>
 </div>
 </div>
@@ -1007,6 +1055,23 @@ is the animation multiplier; <a href="#getOpacity()"><code>getOpacity()</code></
 </section>
 </li>
 <li>
+<section class="detail" id="hidden(java.lang.String,boolean)">
+<h3>hidden</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="Window.html" title="class in com.sbancuz.offscreen.window">Window</a></span>&nbsp;<span class="element-name">hidden</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;title,
+ boolean&nbsp;transparent)</span></div>
+<div class="block">Creates a hidden window with a native title bar.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>title</code> - native title</dd>
+<dd><code>transparent</code> - whether the content can use per-pixel transparency</dd>
+<dt>Returns:</dt>
+<dd>hidden window; call <a href="#show()"><code>show()</code></a> after setup or <a href="#destroy()"><code>destroy()</code></a> on failure</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
 <section class="detail" id="isFocused()">
 <h3>isFocused</h3>
 <div class="horizontal-scroll">
@@ -1104,6 +1169,22 @@ render-tick end. Closed windows and frames before their presentation deadline do
 </section>
 </li>
 <li>
+<section class="detail" id="setFrameRateLimit(java.util.function.IntSupplier)">
+<h3>setFrameRateLimit</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">setFrameRateLimit</span><wbr><span class="parameters">(@Nullable
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/IntSupplier.html" title="class or interface in java.util.function" class="external-link">IntSupplier</a>&nbsp;limit)</span></div>
+<div class="block">Overrides this window's focused and background FPS limits. Offscreen reads the supplier on the client thread
+before each frame so the value can follow a live setting. Minecraft's render loop and hardware still determine
+how often the window can draw.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>limit</code> - supplies a positive FPS cap or zero for unlimited; null restores the Offscreen config</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
 <section class="detail" id="guiScale(int)">
 <h3>guiScale</h3>
 <div class="horizontal-scroll">
@@ -1116,6 +1197,19 @@ wide; this does not scale a captured image or change the desktop window size.</d
 <dd><code>scale</code> - zero to follow Minecraft, or a fixed scale from one through sixteen</dd>
 <dt>Throws:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if outside the supported range</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="guiScale()">
+<h3>guiScale</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">guiScale</span>()</div>
+<div class="block">Returns the current fixed scale, including a step selected by the native resize border.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>zero for Minecraft scaling, or the fixed scale in drawable pixels per GUI unit</dd>
 </dl>
 </div>
 </section>
@@ -1214,6 +1308,63 @@ is open. SDL/platform constraints can affect the result.</div>
 <dd><code>width</code> - requested positive width in SDL window coordinates</dd>
 <dd><code>height</code> - requested positive height in SDL window coordinates</dd>
 </dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="fitGui(int,int,int)">
+<h3>fitGui</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">fitGui</span><wbr><span class="parameters">(int&nbsp;width,
+ int&nbsp;height,
+ int&nbsp;scale)</span></div>
+<div class="block">Sets the GUI scale and fits the client area to a GUI's dimensions. Call on the client thread.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>width</code> - content width in GUI units</dd>
+<dd><code>height</code> - content height in GUI units</dd>
+<dd><code>scale</code> - fixed drawable pixels per GUI unit, from 1 to 16</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - for invalid dimensions or scale</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="setResizeScales(int,int,int...)">
+<h3>setResizeScales</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">setResizeScales</span><wbr><span class="parameters">(int&nbsp;width,
+ int&nbsp;height,
+ int...&nbsp;scales)</span></div>
+<div class="block">Fits the GUI to the allowed scale nearest its current scale, then snaps native border drags between the supplied
+scales. Call on the client thread. Each step uses exactly width × scale by height × scale drawable pixels. Use
+scales that fit the intended display. Call again after changing the GUI's dimensions.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>width</code> - content width in GUI units</dd>
+<dd><code>height</code> - content height in GUI units</dd>
+<dd><code>scales</code> - one or more integers from 1 to 16, in any order</dd>
+<dt>Returns:</dt>
+<dd>true on success, false if closed or if the native border does not support steps</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - for invalid dimensions or scales</dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="#clearResizeScales()"><code>clearResizeScales()</code></a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="clearResizeScales()">
+<h3>clearResizeScales</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">clearResizeScales</span>()</div>
+<div class="block">Clears native resize steps and restores the original resize controls. The current GUI scale and size remain.</div>
 </div>
 </section>
 </li>
@@ -1422,6 +1573,21 @@ changes.</div>
 <li><a href="Renderer.html#setBackground(java.lang.Runnable)"><code>Renderer.setBackground(Runnable)</code></a></li>
 </ul>
 </dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="setOpaqueContent(boolean)">
+<h3>setOpaqueContent</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">setOpaqueContent</span><wbr><span class="parameters">(boolean&nbsp;opaque)</span></div>
+<div class="block">Controls whether the finished GUI content is fully opaque, even if its widgets write translucent pixels. Call on
+the client thread when switching between opaque and translucent themes. The native caption and whole-window
+opacity keep their own settings.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>opaque</code> - true to make the GUI content opaque, false to use the background's alpha behavior</dd>
 </dl>
 </div>
 </section>
